@@ -25,8 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN_ROOT = os.path.join(OUT_ROOT, "mannequins")
 QC_DIR = os.path.join(OUT_ROOT, "scratch_qc")
-os.makedirs(MAN_ROOT, exist_ok=True)
-os.makedirs(QC_DIR, exist_ok=True)
+
 
 # Unified 4-tone neutral greyscale limb-coding palette
 COL_OUTLINE = (18, 18, 22, 255)      # #121216 Pitch Charcoal (1px closed outline + creases + eyes)
@@ -423,16 +422,11 @@ def solve_2bone_ik_yz(hip, ankle, L1, L2):
     return (kx, ky, kz), ankle
 
 
-# Richard Williams 8-frame classic walk gait table (100% left-right symmetric!)
-# Phases: 0=Contact, 1=Down(Recoil), 2=Passing(Stance), 3=Up(Push-off),
-#         4=Toe-Off, 5=Swing-Lift,   6=Swing-Pass,      7=Swing-Reach
-WALK_FWD_TABLE   = [+0.96, +0.44, -0.08, -0.66, -0.96, -0.54, +0.08, +0.66]
-WALK_LIFT_TABLE  = [ 0.00,  0.00,  0.00,  0.04,  0.14,  0.64,  0.88,  0.34]
-WALK_PITCH_TABLE = [+12.0,   0.0,   0.0, -18.0, -26.0, -16.0,  -6.0,  +6.0]
-WALK_BOB_TABLE   = [-0.15, -1.00, +0.12, +0.95, -0.15, -1.00, +0.12, +0.95]
-
-
 def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
+    if kind in ("walk","run","walk_to_run","run_to_walk","walk_to_idle","run_to_idle"):
+        import biped_gait as gait
+        view = "iso8" if pitch_sin == PERSPECTIVES["iso8"]["pitch_sin"] else "topdown4"
+        return gait.render(cfg,view,gait.pose(cfg,kind,f_idx%8,8)[0],dir_code_num,yaw_deg)
     yaw_rad = math.radians(yaw_deg)
     ang = 2.0 * math.pi * (f_idx / 8.0)
 
@@ -464,73 +458,11 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         bob = cfg["idle_bob"] * breath
         l_arm_swing = -5.0 + 3.0 * breath
         r_arm_swing = 5.0 - 3.0 * breath
-        l_elbow_bend = 16.0 + 4.0 * breath
-        r_elbow_bend = 16.0 + 4.0 * breath
+        arm_out += cfg.get("idle_arm_offset", 0.) * cfg["cell"] / 64.
+        l_elbow_bend = cfg.get("idle_elbow", 16.) + 4.0 * breath
+        r_elbow_bend = l_elbow_bend
         l_leg_fwd = cfg["idle_stagger"]
         r_leg_fwd = -cfg["idle_stagger"]
-
-    elif kind == "walk":
-        use_inline_foot = True
-        pr = f_idx % 8
-        pl = (f_idx + 4) % 8
-        s_r = math.cos(ang)
-        bob = cfg["walk_bob"] * WALK_BOB_TABLE[pr]
-        # V5.3 Zero lateral hip_sway so head & eyes stay 0.00px rock-steady (no 1px left-right wobble on S/N/SE/E!)
-        hip_sway = 0.0
-        lean_deg = 3.2 + 1.0 * math.cos(2.0 * ang)
-        head_lean_deg = 3.2 * 0.45
-        twist_deg = 5.5 * s_r
-        fs = cfg.get("front_stride_scale", 0.88)
-        fl = cfg.get("front_lift_scale", 0.92)
-        stride = cfg["walk_stride"] * (fs if dir_code_num in (0, 4) else 1.0)
-        lift_amp = cfg["walk_lift"] * (fl if dir_code_num in (0, 4) else 1.0)
-        r_leg_fwd = stride * WALK_FWD_TABLE[pr]
-        l_leg_fwd = stride * WALK_FWD_TABLE[pl]
-        r_foot_lift = lift_amp * WALK_LIFT_TABLE[pr]
-        l_foot_lift = lift_amp * WALK_LIFT_TABLE[pl]
-        r_toe_pitch = WALK_PITCH_TABLE[pr]
-        l_toe_pitch = WALK_PITCH_TABLE[pl]
-        # V5.2 Natural relaxed pendulum arm swing:
-        # - Gentle asymmetric swing (slightly shorter back-swing prevents far-arm disappearing/collar-lump!)
-        # - Natural 18..38 deg elbow curve on forward swing (NO straight zombie-plank arm on F1/F8!)
-        arm_amp = cfg["walk_arm_amp"]
-        r_raw = -math.cos(ang)
-        l_raw = -math.cos(ang + math.pi)
-        r_arm_swing = arm_amp * (r_raw if r_raw >= 0 else r_raw * 0.72)
-        l_arm_swing = arm_amp * (l_raw if l_raw >= 0 else l_raw * 0.72)
-        ang_lag = ang - (2.0 * math.pi * 0.45 / 8.0)
-        r_fwd_curve = 0.5 - 0.5 * math.cos(ang_lag)
-        l_fwd_curve = 0.5 + 0.5 * math.cos(ang_lag)
-        r_elbow_bend = 16.0 + 22.0 * r_fwd_curve
-        l_elbow_bend = 16.0 + 22.0 * l_fwd_curve
-        arm_out = 0.75 * (cfg["cell"] / 64.0) * cfg.get("arm_out_mult", 1.0)
-
-    elif kind == "run":
-        use_inline_foot = True
-        s_r = math.cos(ang)
-        s_l = math.cos(ang + math.pi)
-        bob = 0.35 * (cfg["cell"] / 64.0) - cfg["run_bob"] * math.sin(2.0 * ang)
-        lean_deg = cfg["run_lean"] + 2.5 * math.cos(2.0 * ang)
-        head_lean_deg = cfg["run_lean"] * 0.45
-        twist_deg = 16.0 * s_r
-        fs_r = min(0.84, cfg.get("front_stride_scale", 0.84) + 0.08)
-        fl_r = min(0.95, cfg.get("front_lift_scale", 0.95) + 0.08)
-        stride = cfg["run_stride"] * (fs_r if dir_code_num in (0, 4) else 1.0)
-        lift_amp = cfg["run_lift"] * (fl_r if dir_code_num in (0, 4) else 1.0)
-        r_leg_fwd, l_leg_fwd = stride * s_r, stride * s_l
-        r_sw, l_sw = max(0.0, -math.sin(ang)), max(0.0, math.sin(ang))
-        air_boost = max(0.0, -math.sin(2.0 * ang)) * (lift_amp * 0.22)
-        r_foot_lift = lift_amp * (r_sw ** 0.78) + air_boost
-        l_foot_lift = lift_amp * (l_sw ** 0.78) + air_boost
-        r_foot_lift = max(r_foot_lift, max(0.0, -s_r) * (lift_amp * 0.52) + air_boost)
-        l_foot_lift = max(l_foot_lift, max(0.0, -s_l) * (lift_amp * 0.52) + air_boost)
-        r_toe_pitch = -22.0 * r_sw + 10.0 * max(0.0, s_r)
-        l_toe_pitch = -22.0 * l_sw + 10.0 * max(0.0, s_l)
-        arm_amp = cfg["run_arm_amp"]
-        r_arm_swing, l_arm_swing = -arm_amp * s_r, -arm_amp * s_l
-        r_elbow_bend = 62.0 + 14.0 * max(0.0, -s_r)
-        l_elbow_bend = 62.0 + 14.0 * max(0.0, -s_l)
-        arm_out = 0.85 * (cfg["cell"] / 64.0) * cfg.get("arm_out_mult", 1.0)
 
     hip_y = hip_y_base + bob
     piv = (hip_sway, hip_y, 0.0)
@@ -674,6 +606,9 @@ def export_nb3_cards(sheet, cfg, persp_id, kind, out_card_dir):
 
 
 def build_all():
+    os.makedirs(MAN_ROOT, exist_ok=True)
+    os.makedirs(QC_DIR, exist_ok=True)
+    import biped_gait
     cat_path = f"{MAN_ROOT}/MANNEQUIN_CATALOG.json"
     if os.path.exists(cat_path):
         with open(cat_path, "r", encoding="utf-8") as f:
@@ -711,7 +646,10 @@ def build_all():
             os.makedirs(out_dir, exist_ok=True)
             n_rows = len(pdef["dirs"])
 
-            for kind in ("idle", "walk", "run"):
+            manifest["archetypes"][aid]["cycles"] = ["idle", *biped_gait.CLIPS]
+            for clip in biped_gait.CLIPS:
+                biped_gait.build(aid, pid, clip, MAN_ROOT)
+            for kind in ("idle",):
                 sh = Image.new("RGBA", (cell * 8, cell * n_rows), (0, 0, 0, 0))
                 for r_i, (dnum, dcode, yaw) in enumerate(pdef["dirs"]):
                     for f_i in range(8):
@@ -725,8 +663,8 @@ def build_all():
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
     # Render Master Comparison QC Board 1: All 4 Archetypes Walk (Iso8 SE + TopDown4 S & E) side-by-side!
-    font = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 14)
-    font_s = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 12)
+    font = ImageFont.load_default()
+    font_s = ImageFont.load_default()
     LW = 316
     bd = Image.new("RGBA", (LW + 8 * 116, 42 + 4 * 124), (226, 218, 206, 255))
     dr = ImageDraw.Draw(bd)

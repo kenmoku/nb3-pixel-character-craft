@@ -54,7 +54,7 @@ def build_side2_frame(
     r_elbow_bend=14.0, l_elbow_bend=14.0,
     lean_deg=2.0,
     head_yaw_deg=24.0, body_yaw_deg=72.0,
-    air_lift=0.0,
+    air_lift=0.0, foot_scale=0.80,
 ):
     cfg = CFG
     head_yaw = math.radians(head_yaw_deg)
@@ -80,7 +80,7 @@ def build_side2_frame(
 
     def build_leg(side_sign, fwd, lift, toe_pitch):
         hip = (side_sign * cfg["hip_x"], hip_y, 0.0)
-        ankle_raw = (side_sign * (cfg["hip_x"] * 0.80), cfg["ankle_y0"] + lift + air_lift, fwd)
+        ankle_raw = (side_sign * (cfg["hip_x"] * foot_scale), cfg["ankle_y0"] + lift + air_lift, fwd)
         knee, ankle = bml.solve_2bone_ik_yz(hip, ankle_raw, L1, L2)
         tp = math.radians(toe_pitch)
         toe = (
@@ -156,79 +156,6 @@ def build_cycles():
         for b, ab in [(0.0, 0.0), (-0.4, -2.0), (-0.9, -4.0), (-0.4, -2.0)]
     ]
 
-    # 2. Walk (Validated V5 4-frame symmetric 1px-bounce walk1 @ 180ms/f!)
-    walk = [
-        # f0: Passing A (UP +1px)
-        build_side2_frame(
-            bob=+0.8, r_leg_fwd=-2.2, l_leg_fwd=+2.4,
-            r_foot_lift=0.0, l_foot_lift=3.2,
-            r_toe_pitch=0.0, l_toe_pitch=-22.0,
-            r_arm_swing=-36.0, l_arm_swing=+44.0,
-            r_elbow_bend=10.0, l_elbow_bend=20.0, lean_deg=1.5,
-        ),
-        # f1: Stride A (DOWN -1px)
-        build_side2_frame(
-            bob=-0.3, r_leg_fwd=-6.4, l_leg_fwd=+6.0,
-            r_foot_lift=2.2, l_foot_lift=0.0,
-            r_toe_pitch=-32.0, l_toe_pitch=2.0,
-            r_arm_swing=+20.0, l_arm_swing=-16.0,
-            r_elbow_bend=34.0, l_elbow_bend=10.0, lean_deg=2.5,
-        ),
-        # f2: Passing B (UP +1px)
-        build_side2_frame(
-            bob=+0.8, r_leg_fwd=+1.0, l_leg_fwd=-1.2,
-            r_foot_lift=1.6, l_foot_lift=0.0,
-            r_toe_pitch=-10.0, l_toe_pitch=0.0,
-            r_arm_swing=-36.0, l_arm_swing=+44.0,
-            r_elbow_bend=10.0, l_elbow_bend=20.0, lean_deg=1.5,
-        ),
-        # f3: Stride B (DOWN -1px)
-        build_side2_frame(
-            bob=-0.3, r_leg_fwd=+5.8, l_leg_fwd=-6.8,
-            r_foot_lift=0.0, l_foot_lift=3.8,
-            r_toe_pitch=2.0, l_toe_pitch=-44.0,
-            r_arm_swing=-58.0, l_arm_swing=+66.0,
-            r_elbow_bend=12.0, l_elbow_bend=42.0, lean_deg=3.5,
-        ),
-    ]
-
-    # 3. Run (4-frame forward-leaning energetic platformer dash @ 120ms/f)
-    run = [
-        # f0: Dash Contact A (DOWN)
-        build_side2_frame(
-            bob=-1.0, r_leg_fwd=-7.4, l_leg_fwd=+6.8,
-            r_foot_lift=4.2, l_foot_lift=0.0,
-            r_toe_pitch=-46.0, l_toe_pitch=6.0,
-            r_arm_swing=+58.0, l_arm_swing=-54.0,
-            r_elbow_bend=44.0, l_elbow_bend=18.0, lean_deg=8.0,
-        ),
-        # f1: Mid-Air Flight A (UP +2px!)
-        build_side2_frame(
-            bob=+0.8, r_leg_fwd=-1.2, l_leg_fwd=+1.8,
-            r_foot_lift=3.2, l_foot_lift=1.5,
-            r_toe_pitch=-22.0, l_toe_pitch=-12.0,
-            r_arm_swing=-12.0, l_arm_swing=+16.0,
-            r_elbow_bend=28.0, l_elbow_bend=28.0, lean_deg=7.0,
-        ),
-        # f2: Dash Contact B (DOWN)
-        build_side2_frame(
-            bob=-1.0, r_leg_fwd=+6.8, l_leg_fwd=-7.4,
-            r_foot_lift=0.0, l_foot_lift=4.2,
-            r_toe_pitch=6.0, l_toe_pitch=-46.0,
-            r_arm_swing=-56.0, l_arm_swing=+64.0,
-            r_elbow_bend=18.0, l_elbow_bend=46.0, lean_deg=8.0,
-        ),
-        # f3: Mid-Air Flight B (UP +2px!)
-        build_side2_frame(
-            bob=+0.8, r_leg_fwd=+1.8, l_leg_fwd=-1.2,
-            r_foot_lift=1.5, l_foot_lift=3.2,
-            r_toe_pitch=-12.0, l_toe_pitch=-22.0,
-            r_arm_swing=+16.0, l_arm_swing=-12.0,
-            r_elbow_bend=28.0, l_elbow_bend=28.0, lean_deg=7.0,
-        ),
-    ]
-
-    # 4. Jump (4-frame classic platformer jump: Anticipation -> Launch -> Apex Tuck -> Landing)
     jump = [
         # f0: Anticipation Crouch
         build_side2_frame(
@@ -264,7 +191,12 @@ def build_cycles():
         ),
     ]
 
-    return {"idle": idle, "walk": walk, "run": run, "jump": jump}
+    import biped_gait as gait
+    cycles = {"idle": idle, "jump": jump}
+    cfg = gait.BODIES[gait.SIDE]
+    for clip in gait.CLIPS:
+        cycles[clip] = [gait.render(cfg, "side2", gait.pose(cfg,clip,i,4)[0], 2, 72.) for i in range(4)]
+    return cycles
 
 
 def export_card_1x4(frames, out_path):
@@ -290,6 +222,10 @@ def build_all():
     os.makedirs(os.path.join(SAMPLES_ROOT, "side2"), exist_ok=True)
 
     cycles = build_cycles()
+    import biped_gait as gait
+    for clip in gait.CLIPS:
+        with open(os.path.join(out_dir,clip+".gait.json"),"w",encoding="utf8") as f:
+            json.dump(gait.metadata(gait.SIDE,"side2",clip),f,indent=2)
     for kind, fs_r in cycles.items():
         # Save 256x128 sheet (Row 0 = R, Row 1 = L auto-mirrored)
         sh = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
@@ -339,7 +275,7 @@ def build_all():
         "games": "MapleStory 冒险岛 · 2D 横版萌系 MMO / 平台冒险",
         "styleNote": "头身解耦（头 24° 微正脸显双眼 + 身体 72° 纯 2D 横版平地），对称 1px 轻弹步态（180ms/帧），大圆手外露防遮挡；仅需 1 次 NB3 1×4 调用即可自动镜像左右双向",
         "perspectives": ["side2"],
-        "cycles": ["idle", "walk", "run", "jump"],
+        "cycles": ["idle", *gait.CLIPS, "jump"],
         "nb3Grid": [192, 108],
         "nb3Grid2x4": None,
     }

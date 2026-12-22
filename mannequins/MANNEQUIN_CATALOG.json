@@ -157,6 +157,15 @@
       "nb3Grid2x4": [
         104,
         78
+      ],
+      "cycles": [
+        "idle",
+        "walk",
+        "run",
+        "walk_to_run",
+        "run_to_walk",
+        "walk_to_idle",
+        "run_to_idle"
       ]
     },
     "cozy_48": {
@@ -176,6 +185,15 @@
       "nb3Grid2x4": [
         140,
         105
+      ],
+      "cycles": [
+        "idle",
+        "walk",
+        "run",
+        "walk_to_run",
+        "run_to_walk",
+        "walk_to_idle",
+        "run_to_idle"
       ]
     },
     "studio_64": {
@@ -195,6 +213,15 @@
       "nb3Grid2x4": [
         180,
         135
+      ],
+      "cycles": [
+        "idle",
+        "walk",
+        "run",
+        "walk_to_run",
+        "run_to_walk",
+        "walk_to_idle",
+        "run_to_idle"
       ]
     },
     "heroic_128": {
@@ -211,7 +238,16 @@
         256,
         144
       ],
-      "nb3Grid2x4": null
+      "nb3Grid2x4": null,
+      "cycles": [
+        "idle",
+        "walk",
+        "run",
+        "walk_to_run",
+        "run_to_walk",
+        "walk_to_idle",
+        "run_to_idle"
+      ]
     },
     "side_chibi_64": {
       "id": "side_chibi_64",
@@ -230,7 +266,11 @@
         "idle",
         "walk",
         "run",
-        "jump"
+        "walk_to_run",
+        "run_to_walk",
+        "jump",
+        "walk_to_idle",
+        "run_to_idle"
       ],
       "nb3Grid": [
         192,

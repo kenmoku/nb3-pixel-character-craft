@@ -242,7 +242,7 @@ def qc_row(row_im, cell, dir_code, head_ratio=None):
     return m
 
 
-def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=None, neck_y=None):
+def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, pattern=None, emit_meta=False, stabilize=False, lock_head=False, head_ratio=None, neck_y=None, gait=None, motion_style="neutral", strength=100):
     spec = PERSPECTIVE_SPECS[perspective]
     cell = ARCH_CELL[archetype]
     if head_ratio is None:
@@ -375,6 +375,9 @@ def assemble_sheet(perspective, archetype, input_dir, prefix, output_path, patte
         },
     }
 
+    if gait:
+        from biped_gait import compare_sheet
+        compare_sheet(sheet, archetype, perspective, gait, report, motion_style, strength)
     if emit_meta:
         meta_path = os.path.splitext(output_path)[0] + ".meta.json"
         with open(meta_path, "w", encoding="utf-8") as f:
@@ -399,7 +402,17 @@ def main():
     ap.add_argument("--lock-head", action="store_true", help="Zero-Boil Rigid Head+Hat Lock (eliminates hat/face 1px jitter)")
     ap.add_argument("--head-ratio", type=float, default=None, help="Head+hat height fraction (auto-defaults by archetype: 0.52 for 48px, 0.36 for 64px)")
     ap.add_argument("--neck-y", type=int, default=None, help="Optional explicit chin/collar seam Y row")
+    ap.add_argument("--gait", choices=['walk', 'run', 'walk_to_run', 'run_to_walk', 'walk_to_idle', 'run_to_idle'], help="Match the selected biped reference")
+    # Preserve standalone use of the legacy assembler for non-gait jobs.
+    if any(arg.split("=")[0] in ("--strength","--motion-style","-h","--help") for arg in sys.argv[1:]):
+        from biped_gait import style_args
+        style_args(ap)
+    ap.set_defaults(motion_style="neutral",strength=100)
     args = ap.parse_args()
+    if not 0 <= args.strength <= 100:
+        ap.error("--strength must be an integer from 0 to 100")
+    if args.motion_style!="neutral" and (not args.gait or args.perspective=="quad_iso8"):
+        ap.error("a biped --gait is required for a motion style")
 
     rep = assemble_sheet(
         perspective=args.perspective,
@@ -412,7 +425,7 @@ def main():
         stabilize=args.stabilize,
         lock_head=args.lock_head,
         head_ratio=args.head_ratio,
-        neck_y=args.neck_y,
+        neck_y=args.neck_y, gait=args.gait, motion_style=args.motion_style, strength=args.strength,
     )
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     if not rep["qc"]["pass"]:

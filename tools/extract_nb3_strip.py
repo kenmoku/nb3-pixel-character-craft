@@ -457,7 +457,7 @@ def _detect_native_period(grad_1d, p_min=6.0, p_max=10.5, n=226):
     return best_p
 
 
-def extract_4_frames_auto_pitch(img_path, archetype, out_strip_path=None):
+def extract_4_frames_auto_pitch(img_path, archetype, out_strip_path=None, gait=None):
     """V2 Native-Pitch Auto-Extractor for 1x4 16:9 strips (especially side_chibi_64 / side2).
     Automatically measures NB3's exact rendered virtual-pixel block size via gradient autocorrelation,
     strictly clamps each slot to prevent wide-hair neighbor bleed, cleans enclosed magenta holes,
@@ -578,6 +578,12 @@ def extract_4_frames_auto_pitch(img_path, archetype, out_strip_path=None):
         _, hxs = np.where(fg[y0_s:y0_s + max(2, int((y1_s - y0_s) * 0.35)), :])
         dx = int(round((cell * 0.5) - float(hxs.mean())))
         dy = foot_y - y1_s
+        if gait and archetype == "side_chibi_64":
+            ref = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "mannequins",archetype,"side2",gait+".png")
+            with Image.open(ref) as sheet:
+                box = sheet.crop((i*cell,0,(i+1)*cell,cell)).getbbox()
+            dy = box[3]-1-y1_s
 
         cell_arr = np.zeros((cell, cell, 4), dtype=np.uint8)
         for yy in range(y0_s, y1_s + 1):
@@ -773,6 +779,7 @@ def main():
     ap.add_argument("--auto-pitch", action="store_true", help="Use V2 native-pitch gradient-autocorrelation extractor (default ON for side_chibi_64)")
     ap.add_argument("--ref2", default=None, help="Matching ref2 pose card path for sub-pixel alignment")
     ap.add_argument("--output", required=True, help="Output transparent sprite strip PNG (8-frame for 2x4, 4-frame for 1x4)")
+    ap.add_argument("--gait", choices=['walk', 'run', 'walk_to_run', 'run_to_walk', 'walk_to_idle', 'run_to_idle'], help="Match the selected biped reference")
     args = ap.parse_args()
 
     layout = args.layout
@@ -789,7 +796,7 @@ def main():
     elif layout == "2x4":
         res = extract_8_frames_2x4(args.input, args.archetype, args.ref2, args.output)
     elif args.auto_pitch or args.archetype == "side_chibi_64":
-        res = extract_4_frames_auto_pitch(args.input, args.archetype, args.output)
+        res = extract_4_frames_auto_pitch(args.input, args.archetype, args.output, args.gait)
     else:
         res = extract_4_frames(args.input, args.archetype, args.ref2, args.output)
     print(json.dumps(res, ensure_ascii=False))

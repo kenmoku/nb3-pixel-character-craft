@@ -1,0 +1,367 @@
+{
+  "idleSheet": "idle_aligned.png",
+  "clip": "walk_to_idle",
+  "loop": false,
+  "source": "walk",
+  "nextClip": "idle",
+  "nextFrame": 1,
+  "rows": [
+    "R",
+    "L"
+  ],
+  "cols": 4,
+  "cell": 64,
+  "mirror": {
+    "L": "R"
+  },
+  "frameDurationsMs": [
+    155,
+    133,
+    124,
+    124
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "durationMs": 155,
+      "phase": 0.0,
+      "upperRun": 0.0,
+      "lowerRun": 0.0,
+      "pelvisY": 12.40020533950605,
+      "leanDeg": 2.083015592246387,
+      "feet": {
+        "R": {
+          "contact": true,
+          "kneeDeg": 5.000000000000064,
+          "anchorZ": 3.638434693551069,
+          "soleY": [
+            0.0,
+            0.822149233680336,
+            1.1110124779463995
+          ],
+          "ankleZ": 3.638434693551069,
+          "kneeSideDeg": 5.002851593094019,
+          "pivot": "heel",
+          "loadBW": 0.0,
+          "forwardBW": 0.0,
+          "pressureXZ": null
+        },
+        "L": {
+          "contact": true,
+          "kneeDeg": 14.090331905390341,
+          "anchorZ": -3.9627519921405803,
+          "soleY": [
+            0.09669172410886562,
+            0.0,
+            0.0
+          ],
+          "ankleZ": -3.961089109016215,
+          "kneeSideDeg": 14.099590964626309,
+          "pivot": "forefoot",
+          "loadBW": 0.9112156290346706,
+          "forwardBW": 0.1496075802044741,
+          "pressureXZ": [
+            1.6800000000000002,
+            -0.22469868925906367
+          ]
+        }
+      },
+      "pelvisX": 0.01828575267100155,
+      "pelvisRollDeg": 1.2926406114187488,
+      "pelvisYawDeg": -4.8,
+      "chestYawDeg": 4.3569503833356045,
+      "trunkYawDeg": [
+        -4.8,
+        -2.648116659916133,
+        0.23632271083458228,
+        4.356950383335604
+      ],
+      "flight": false,
+      "doubleSupport": true,
+      "pressureXZ": [
+        1.6800000000000002,
+        -0.22469868925906367
+      ],
+      "comPx": [
+        -0.12945735518378138,
+        18.750252317228448,
+        0.2871700277986657
+      ],
+      "verticalBW": 0.9112156290346706,
+      "forwardBW": 0.1496075802044741,
+      "secondaryPx": {
+        "hairZY": [
+          -0.01848952911756798,
+          0.0913863482622431
+        ],
+        "hemZY": [
+          -0.01305806683090409,
+          0.036929720035957105
+        ]
+      },
+      "stopProgress": 0.0,
+      "timeMs": 0,
+      "advancePx": 3.0830608161306414
+    },
+    {
+      "frame": 1,
+      "durationMs": 133,
+      "phase": 0.2166666666666667,
+      "upperRun": 0.0,
+      "lowerRun": 0.0,
+      "pelvisY": 12.09989337281027,
+      "leanDeg": 3.2990381056766584,
+      "feet": {
+        "R": {
+          "contact": true,
+          "kneeDeg": 43.4696651468247,
+          "anchorZ": 0.5553738774204278,
+          "soleY": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ankleZ": 0.5553738774204278,
+          "kneeSideDeg": 43.56376959519987,
+          "pivot": "flat",
+          "loadBW": 1.064951905283833,
+          "forwardBW": -0.053333333333333344,
+          "pressureXZ": [
+            -1.6800000000000002,
+            1.587826288199581
+          ]
+        },
+        "L": {
+          "contact": false,
+          "kneeDeg": 88.72813419436189,
+          "anchorZ": -0.5821495509681712,
+          "soleY": [
+            2.13,
+            2.13,
+            2.13
+          ],
+          "ankleZ": -0.5821495509681712,
+          "kneeSideDeg": 88.7355324743955,
+          "pivot": "air",
+          "loadBW": 0.0,
+          "forwardBW": 0.0,
+          "pressureXZ": null
+        }
+      },
+      "pelvisX": -0.28931384060252463,
+      "pelvisRollDeg": 2.829740508852081,
+      "pelvisYawDeg": -0.8443181044679218,
+      "chestYawDeg": 1.2744884749689733,
+      "trunkYawDeg": [
+        -0.8443181044679218,
+        -0.3463985583002514,
+        0.3210255142223707,
+        1.2744884749689736
+      ],
+      "stopProgress": 0.3333333333333333,
+      "flight": false,
+      "doubleSupport": false,
+      "pressureXZ": [
+        -1.6800000000000002,
+        1.587826288199581
+      ],
+      "comPx": [
+        -0.11805817463975872,
+        18.56098719428779,
+        0.703602076813753
+      ],
+      "verticalBW": 1.064951905283833,
+      "forwardBW": -0.053333333333333344,
+      "secondaryPx": {
+        "hairZY": [
+          0.050800550947026256,
+          -0.009094696924829667
+        ],
+        "hemZY": [
+          0.0282125298366061,
+          -0.00815914564343796
+        ]
+      },
+      "timeMs": 155,
+      "advancePx": 1.6442991019363424
+    },
+    {
+      "frame": 2,
+      "durationMs": 124,
+      "phase": 0.4333333333333334,
+      "upperRun": 0.0,
+      "lowerRun": 0.0,
+      "pelvisY": 12.19349337281027,
+      "leanDeg": -2.2990381056766576,
+      "feet": {
+        "R": {
+          "contact": true,
+          "kneeDeg": 43.098631367142254,
+          "anchorZ": -1.088925224515915,
+          "soleY": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ankleZ": -1.088925224515915,
+          "kneeSideDeg": 43.12383920588516,
+          "pivot": "flat",
+          "loadBW": 0.7274719758281191,
+          "forwardBW": -0.010669865692572153,
+          "pressureXZ": [
+            -1.6800000000000002,
+            2.0236494121580924
+          ]
+        },
+        "L": {
+          "contact": true,
+          "kneeDeg": 37.7916544251871,
+          "anchorZ": 2.211074775484085,
+          "soleY": [
+            0.0,
+            0.24508194860641463,
+            0.331191822441101
+          ],
+          "ankleZ": 2.211074775484085,
+          "kneeSideDeg": 37.82583183352411,
+          "pivot": "heel",
+          "loadBW": 0.18159535677451485,
+          "forwardBW": -0.0026634676407611825,
+          "pressureXZ": [
+            1.6800000000000002,
+            2.211074775484085
+          ]
+        }
+      },
+      "pelvisX": 0.04852279903184148,
+      "pelvisRollDeg": 0.027063369877617687,
+      "pelvisYawDeg": 1.2087939167303323,
+      "chestYawDeg": -1.0283775349703381,
+      "trunkYawDeg": [
+        1.2087939167303323,
+        0.6830586255806749,
+        -0.02165038170503649,
+        -1.0283775349703381
+      ],
+      "stopProgress": 0.6666666666666666,
+      "flight": false,
+      "doubleSupport": true,
+      "pressureXZ": [
+        -1.0088061545281823,
+        2.061089516428844
+      ],
+      "comPx": [
+        -0.0008383500666236661,
+        18.52009871132538,
+        0.16580906604357948
+      ],
+      "verticalBW": 0.909067332602634,
+      "forwardBW": -0.013333333333333336,
+      "secondaryPx": {
+        "hairZY": [
+          0.15977100592138246,
+          -0.03373908613435206
+        ],
+        "hemZY": [
+          0.04927284242601635,
+          -0.010998500812528001
+        ]
+      },
+      "timeMs": 288,
+      "advancePx": 0.41107477548408533
+    },
+    {
+      "frame": 3,
+      "durationMs": 124,
+      "phase": 0.65,
+      "upperRun": 0.0,
+      "lowerRun": 0.0,
+      "pelvisY": 12.4,
+      "leanDeg": -3.6739403974420604e-16,
+      "feet": {
+        "R": {
+          "contact": true,
+          "kneeDeg": 34.948483270637944,
+          "anchorZ": -1.5,
+          "soleY": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ankleZ": -1.5,
+          "kneeSideDeg": 34.973958309924384,
+          "pivot": "flat",
+          "loadBW": 0.5,
+          "forwardBW": -0.0,
+          "pressureXZ": [
+            -1.6800000000000002,
+            2.3
+          ]
+        },
+        "L": {
+          "contact": true,
+          "kneeDeg": 33.28165191931582,
+          "anchorZ": 1.8,
+          "soleY": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ankleZ": 1.8,
+          "kneeSideDeg": 33.30597723739467,
+          "pivot": "flat",
+          "loadBW": 0.5,
+          "forwardBW": -0.0,
+          "pressureXZ": [
+            1.6800000000000002,
+            2.2858186699704413
+          ]
+        }
+      },
+      "pelvisX": 0.0,
+      "pelvisRollDeg": -0.0,
+      "pelvisYawDeg": 0.0,
+      "chestYawDeg": -0.0,
+      "trunkYawDeg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stopProgress": 1.0,
+      "flight": false,
+      "doubleSupport": true,
+      "pressureXZ": [
+        0.0,
+        2.2929093349852208
+      ],
+      "comPx": [
+        0.0013317177086366741,
+        18.731923930564708,
+        0.29175631018899484
+      ],
+      "verticalBW": 1.0,
+      "forwardBW": 0.0,
+      "secondaryPx": {
+        "hairZY": [
+          -0.0,
+          -0.0
+        ],
+        "hemZY": [
+          0.0,
+          0.0
+        ]
+      },
+      "timeMs": 412,
+      "advancePx": 0.0
+    }
+  ],
+  "dynamics": {
+    "durationMs": 536,
+    "legMeters": 0.56,
+    "gravityPxSec2": 193.05091,
+    "massPoints": 20,
+    "forceModel": "animation estimate in body weights",
+    "sampleCount": 65
+  }
+}

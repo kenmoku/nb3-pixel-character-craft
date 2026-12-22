@@ -9,7 +9,7 @@ description: >-
   Starter templates (humanoid + quadruped pets) paired with 100% clean-room CC0 2-Bone IK
   greyscale mannequins, an Agent-Adaptive Parametric Quadruped CLI compiler, native-pitch
   lossless virtual-grid extraction, auto-mirroring sprite sheet assembly, and game-engine
-  import parameters.
+  import parameters. 歩行停止と走行停止の白モデルから待機までの一回再生にも使用する。 二足歩行の白モデル、歩行、走行、歩きと走りをつなぐ加速・減速の個別生成にも使用する。
 ---
 
 # Nano Banana 3 Pixel Character Craft V3 (`nb3-pixel-character-craft`)
@@ -30,6 +30,12 @@ description: >-
 
 ---
 
+## Biped locomotion / 二足歩行
+
+Motion style is optional. Preserve all existing prompts without adding an onboarding question. Default to neutral regardless of gender, appearance or starter. Only an explicit motion direction selects masculine (男性的), neutral (中性的) or feminine (女性的). Strength is an integer 0–100, default 100. Zero and neutral use the unmodified references. For a non-neutral performance, generate fresh cards with `tools/biped_gait.py --motion-style <style> --strength <n>` in a separate project folder. Use those cards for every clip and pass the same two flags to `tools/assemble_sheet.py --gait <clip> --emit-meta`. Use the matching idle_aligned.png after a stop. Keep the same character design. See the [comparison GIF](./samples/biped-motion-styles.gif).
+
+For biped walk, run, walk_to_run, run_to_walk, walk_to_idle or run_to_idle, read [biped-gait.md](./references/biped-gait.md) first. Use comPx to review balance, loadBW for weight transfer and secondaryPx for hair and hems. Treat these as animation cues. Keep heel, forefoot and flight phases intact. Drive ground motion with each frame’s advancePx and duration. Use the matching white model and timing, including both one-shot directions for a general transition request. Use the gait guide in place of the legacy fixed walk pose, bounce, QC and playback rules below. White-model-only tasks use tools/biped_gait.py directly without restyling. For dressed sprites, keep the existing art and pilot workflow, use separate clip directories, extract side2 with --gait and assemble the selected clips with --gait <clip> --emit-meta. For stopping, generate --clip stops (or one stop clip) and use idle_aligned.png for a consistent handoff. The legacy viewer only previews cycles.
+
 ## 0. Mandatory Agent Protocol (Read Before Generating Anything!)
 
 1. **Interactive 4-Question Onboarding** — If the user gives a broad request (e.g., *"make a pixel game character"*), NEVER guess blindly or burn image credits immediately. Ask/confirm these 4 choices first:
@@ -40,7 +46,7 @@ description: >-
      - **`quad_iso8` (V3 Non-Human 4-Legged Pet / Creature 8-dir — 5 NB3 calls/cycle via `200×150` `2×4`, with Agent-Adaptive Species Sliders!)**?
    - **Body Archetype / Species**: `chibi_32`, `cozy_48`, `studio_64`, `heroic_128`, `side_chibi_64`, OR **`quad_pet_64`** (`cat_chibi` / `dog_shiba` / `teacup_piggy` / `fox_spirit` / custom Agent-tuned sliders)?
    - **Starting Point**: Restyle one of our bundled **Style Starters** (or a locked `side2` style master!) OR use the user's own character photo / sprite (`ref1`)?
-   - **Animation Scope**: Single-direction **Pilot Test** (**2 calls**!), full **Walk** cycle, **Walk + Run + Idle (+ Jump for `side2`)**, or **Universal Everyday NPC Actions** (`studio_64`, 1–2 calls each)?
+   - **Animation Scope**: Single-direction **Pilot Test** (**2 calls**!), individual biped **walk / run / walk_to_run / run_to_walk / walk_to_idle / run_to_idle**, **Walk + Run + Idle (+ Jump for `side2`)**, or **Universal Everyday NPC Actions** (`studio_64`, 1–2 calls each)?
 2. **Strict Workspace Isolation** — **NEVER write user character files into the installed Skill directory!** Create a clean output folder inside the user's current project workspace (e.g., `./pixel_chars/<char_id>/{raw,strips,out}`) and only **read** `starters/`, `mannequins/`, and `tools/` from `<SKILL_DIR>`.
 3. **Mandatory Pilot Gate (Anti-Waste Brake)** — Always verify **Step 1 (`ref1` character design)** AND **1 canonical direction (`SE` for `iso8`, `S` for `topdown4`, `R` for `side2`)** with the user BEFORE batch-generating remaining directions or cycles!
 4. **Dual-Channel NB3 Execution (Works Everywhere!)**:

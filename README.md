@@ -7,6 +7,49 @@
 
 ---
 
+## Biped motion styles / 二足歩行の動きを指定する
+
+**従来の指示はそのまま使えます。** 動きの指定を省くと `neutral` になります。キャラクターの性別や衣装だけでは動きは変わりません。動きを変えたいときは、いつもの依頼に「動きは女性的、強さ60」のように付け加えてください。
+
+![同じ武侠の歩行、加速、走行、停止、待機を比較。左から男性的100、中性的、女性的100](./samples/biped-motion-styles.gif)
+
+[比較GIFを原寸で開く](./samples/biped-motion-styles.gif) · [白モデルの生成と再生方法](./references/biped-gait.md)
+
+上段は同じ武侠キャラクターの横向きの作例、下段は `studio_64` の白モデルを正面と斜め前から見たものです。各列を同時にスタートし、それぞれの歩調で再生しています。歩行中は腕の振りと左右の足の間隔、停止後は肘の曲がりと立ち幅を見比べてください。
+
+| 指定 | CLI | 動きの特徴 |
+|---|---|---|
+| 男性的 | `masculine` | 大きな歩幅と腕振り。肩をしっかり回し、足を広めに開いて止まる |
+| 中性的・省略時 | `neutral` | 従来の白モデルの姿勢と再生時間を維持 |
+| 女性的 | `feminine` | 細かい歩調と控えめな腕振り。骨盤の回旋を強め、足を寄せて止まる |
+
+強さは **0〜100の整数** です。タイプだけ指定すると100、0ならどのタイプも従来の動きになります。中性的を選んだ場合や強さだけを指定した場合も従来の動きです。走行では歩行より上体の表現差を抑えます。各タイプは演出用で、どのキャラクターにも使えます。
+
+### そのまま使える指示例
+
+- **従来どおり**　「nb3-pixel-character-craft で、この女性剣士を studio_64 の iso8 で歩かせて」
+- **タイプと強さを指定**　「同じ剣士で歩く → 走る → 停止のアニメーションを作って。動きは男性的、強さ70。外見は変えないで」
+- **白モデルだけ**　「studio_64 の topdown4 で、女性的な動きの歩行から停止までを白モデルで作って。強さは60」
+- **比較**　「同じキャラクターで、男性的・中性的・女性的の3種類を横に並べた比較GIFを作って。強さは100」
+
+**English** — Append “Use feminine motion at strength 60” to an existing biped prompt. Omitting the style preserves the default walk. Appearance and motion are independent.
+
+**中文** — 在原有指令后加上“动作风格偏女性化，强度 60”即可。省略风格时沿用原来的中性动作，角色外观不受影响。
+
+### CLI
+
+リポジトリ直下で実行します。スタイルごとに出力先を分けてください。
+
+```sh
+python tools/biped_gait.py --archetype studio_64 --perspective iso8 --clip all --out-dir ./pixel_chars/hero/neutral
+python tools/biped_gait.py --archetype studio_64 --perspective iso8 --clip all --motion-style masculine --strength 70 --out-dir ./pixel_chars/hero/masculine70
+python tools/biped_gait.py --archetype studio_64 --perspective iso8 --clip all --motion-style feminine --strength 60 --out-dir ./pixel_chars/hero/feminine60
+```
+
+- `--clip all` は `walk`、`run`、`walk_to_run`、`run_to_walk`、`walk_to_idle`、`run_to_idle` の6動作と、停止に続く `idle_aligned.png` を生成します。停止2種類だけなら `--clip stops` を使います。
+- 着せ替えには生成先の `studio_64/iso8/cards/` を使います。`tools/assemble_sheet.py` にも `--gait walk --motion-style feminine --strength 60 --emit-meta` のように同じ設定を渡します。再生には各クリップの `frameDurationsMs` と各コマの `advancePx` を使用してください。
+- 対応する視点は `iso8`、`topdown4`、`side2` です。四足動物、ジャンプ、日常動作には適用しません。
+
 ## 🐾 What's New in **V3** (`v3.0.0`)?
 
 1. **🐾 Non-Human 8-Direction Parametric Quadruped Suite (`quad_iso8` / `quad_pet_64`)**:
